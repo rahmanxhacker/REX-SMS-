@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>REX SMS | Login</title>
+    <link rel="icon" type="image/png" href="/static/img/logo.png">
+
+    <style>
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+        }
+
+        body{
+            font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;
+            background:linear-gradient(135deg,#5b5ff5 0%,#b144f0 100%);
+            min-height:100vh;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            padding:20px;
+        }
+
+        .limiter{
+            width:100%;
+            max-width:500px;
+        }
+
+        .container-login{
+            width:100%;
+        }
+
+        .wrap-login{
+            background:#ffffff;
+            border-radius:30px;
+            padding:45px 35px;
+            box-shadow:0 15px 45px rgba(0,0,0,0.25);
+        }
+
+        .logo-section{
+            text-align:center;
+            margin-bottom:35px;
+        }
+
+        .logo-section img{
+            width:90px;
+            margin-bottom:15px;
+        }
+
+        .panel-title{
+            font-size:52px;
+            font-weight:800;
+            color:#5b5ff5;
+            margin-bottom:8px;
+        }
+
+        .login-title{
+            font-size:30px;
+            font-weight:700;
+            color:#222;
+            text-align:center;
+            margin-bottom:35px;
+        }
+
+        .wrap-input{
+            margin-bottom:22px;
+        }
+
+        .input-label{
+            display:block;
+            margin-bottom:10px;
+            font-size:16px;
+            font-weight:600;
+            color:#444;
+        }
+
+        .input{
+            width:100%;
+            height:58px;
+            border:2px solid #e5e5e5;
+            border-radius:35px;
+            padding:0 25px;
+            font-size:17px;
+            transition:0.3s;
+            outline:none;
+            background:#fff;
+        }
+
+        .input:focus{
+            border-color:#5b5ff5;
+            box-shadow:0 0 12px rgba(91,95,245,0.2);
+        }
+
+        .captcha-box{
+            margin-top:10px;
+            margin-bottom:25px;
+        }
+
+        .captcha-question{
+            font-size:17px;
+            font-weight:700;
+            color:#444;
+            margin-bottom:12px;
+        }
+
+        .login-btn{
+            width:100%;
+            height:58px;
+            border:none;
+            border-radius:35px;
+            background:#2dbb31;
+            color:white;
+            font-size:24px;
+            font-weight:700;
+            cursor:pointer;
+            transition:0.3s;
+        }
+
+        .login-btn:hover{
+            background:#25a329;
+            transform:translateY(-2px);
+            box-shadow:0 10px 25px rgba(45,187,49,0.3);
+        }
+
+        .alert{
+            padding:14px;
+            border-radius:12px;
+            margin-bottom:20px;
+            font-size:14px;
+        }
+
+        .alert-danger{
+            background:#ffe0e6;
+            color:#c23152;
+            border:1px solid #f5c6cb;
+        }
+
+        .alert-success{
+            background:#d4edda;
+            color:#155724;
+            border:1px solid #c3e6cb;
+        }
+
+        .alert-warning{
+            background:#fff3cd;
+            color:#856404;
+            border:1px solid #ffeeba;
+        }
+
+        .alert-info{
+            background:#d1ecf1;
+            color:#0c5460;
+            border:1px solid #bee5eb;
+        }
+
+        @media(max-width:768px){
+
+            .wrap-login{
+                padding:35px 25px;
+                border-radius:25px;
+            }
+
+            .panel-title{
+                font-size:42px;
+            }
+
+            .login-title{
+                font-size:24px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="limiter">
+
+    <div class="container-login">
+
+        <div class="wrap-login">
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <div class="logo-section">
+
+                <img src="/static/img/rex-logo.png"
+                     alt="REX SMS"
+                     onerror="this.style.display='none'">
+
+                <div class="panel-title">
+                    REX SMS
+                </div>
+
+                <h1 class="login-title">
+                    Welcome back!
+                </h1>
+
+            </div>
+
+            <form method="POST" action="{{ url_for('auth.login') }}">
+
+                <div class="wrap-input">
+                    <label class="input-label">
+                        Username
+                    </label>
+
+                    <input
+                        class="input"
+                        type="text"
+                        name="username"
+                        placeholder="Enter username"
+                        required
+                        autofocus
+                    >
+                </div>
+
+                <div class="wrap-input">
+
+                    <label class="input-label">
+                        Password
+                    </label>
+
+                    <input
+                        class="input"
+                        type="password"
+                        name="password"
+                        placeholder="Enter password"
+                        required
+                    >
+                </div>
+
+                <div class="captcha-box">
+
+                    <div class="captcha-question">
+                        What is {{ session.get('captcha_num1', 0) }} + {{ session.get('captcha_num2', 0) }} = ?
+                    </div>
+
+                    <input
+                        type="number"
+                        name="capt"
+                        class="input"
+                        placeholder="Your answer"
+                        required
+                    >
+                </div>
+
+                <button type="submit" class="login-btn">
+                    LOGIN
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

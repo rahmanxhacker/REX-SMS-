@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+</head>
+{% extends "base.html" %}
+
+{% block title %}User Details - REX SMS{% endblock %}
+
+{% block content %}
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="breadcrumb">
+            <h4>
+                <i class="fa fa-user"></i>
+                User Details
+            </h4>
+        </div>
+    </div>
+</div>
+
+<!-- USER INFO -->
+<div class="row">
+
+    <!-- ACCOUNT INFO -->
+    <div class="col-md-6">
+        <div class="widget-block">
+            <div class="widget-head">
+                <h5>
+                    <i class="fa fa-user"></i>
+                    Account Information
+                </h5>
+            </div>
+
+            <div class="widget-content">
+
+                <table class="table table-bordered table-striped">
+
+                    <tr>
+                        <th width="35%">User ID</th>
+                        <td>{{ user.id }}</td>
+                    </tr>
+
+                    <tr>
+                        <th>Username</th>
+                        <td>
+                            <strong>{{ user.username }}</strong>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <th>Email</th>
+                        <td>{{ user.email }}</td>
+                    </tr>
+
+                    <tr>
+                        <th>Role</th>
+                        <td>
+                            <span class="label label-primary">
+                                {{ user.role.display_name if user.role else 'N/A' }}
+                            </span>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <th>Status</th>
+                        <td>
+                            {% if user.is_active %}
+                                <span class="label label-success">
+                                    Active
+                                </span>
+                            {% else %}
+                                <span class="label label-danger">
+                                    Inactive
+                                </span>
+                            {% endif %}
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <th>Agent</th>
+                        <td>
+                            {% if user.agent %}
+                                {{ user.agent.username }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <th>SMS Limit</th>
+                        <td>
+                            {{ user.sms_limit or 0 }}
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <th>Total SMS Used</th>
+                        <td>
+                            {{ user.sms_count or 0 }}
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <th>Account Created</th>
+                        <td>
+                            {{ user.created_at.strftime('%Y-%m-%d %H:%M') if user.created_at else 'N/A' }}
+                        </td>
+                    </tr>
+
+                </table>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- API & SECURITY -->
+    <div class="col-md-6">
+
+        <div class="widget-block">
+            <div class="widget-head">
+                <h5>
+                    <i class="fa fa-key"></i>
+                    API & Security
+                </h5>
+            </div>
+
+            <div class="widget-content">
+
+                <table class="table table-bordered table-striped">
+
+                    <tr>
+                        <th width="35%">API Token</th>
+                        <td>
+                            <code style="word-break: break-all;">
+                                {{ user.api_token or 'N/A' }}
+                            </code>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <th>Login Attempts</th>
+                        <td>{{ user.login_attempts or 0 }}</td>
+                    </tr>
+
+                    <tr>
+                        <th>Last Login</th>
+                        <td>
+                            {{ user.last_login.strftime('%Y-%m-%d %H:%M') if user.last_login else 'Never' }}
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <th>API Status</th>
+                        <td>
+                            {% if user.api_token %}
+                                <span class="label label-success">
+                                    Active API
+                                </span>
+                            {% else %}
+                                <span class="label label-danger">
+                                    No API
+                                </span>
+                            {% endif %}
+                        </td>
+                    </tr>
+
+                </table>
+
+                <hr>
+
+                <!-- API MANAGEMENT -->
+                <div class="text-center">
+
+                    <form method="POST"
+                          action="{{ url_for('admin.regenerate_api_key', user_id=user.id) }}"
+                          style="display:inline;">
+
+                        <button type="submit"
+                                class="btn btn-info"
+                                onclick="return confirm('Generate new API key?')">
+
+                            <i class="fa fa-refresh"></i>
+                            Regenerate API Key
+
+                        </button>
+
+                    </form>
+
+                    <form method="POST"
+                          action="{{ url_for('admin.revoke_api_key', user_id=user.id) }}"
+                          style="display:inline;">
+
+                        <button type="submit"
+                                class="btn btn-danger"
+                                onclick="return confirm('Revoke API key?')">
+
+                            <i class="fa fa-ban"></i>
+                            Revoke API
+
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- PROFILE INFO -->
+<div class="row">
+
+    <div class="col-md-12">
+
+        <div class="widget-block">
+
+            <div class="widget-head">
+                <h5>
+                    <i class="fa fa-info-circle"></i>
+                    Profile Information
+                </h5>
+            </div>
+
+            <div class="widget-content">
+
+                <table class="table table-bordered table-striped">
+
+                    <tr>
+                        <th width="25%">Full Name</th>
+                        <td>{{ user.name or 'N/A' }}</td>
+                    </tr>
+
+                    <tr>
+                        <th>Company</th>
+                        <td>{{ user.company or 'N/A' }}</td>
+                    </tr>
+
+                    <tr>
+                        <th>Country</th>
+                        <td>{{ user.country or 'N/A' }}</td>
+                    </tr>
+
+                    <tr>
+                        <th>Contact</th>
+                        <td>{{ user.contact or 'N/A' }}</td>
+                    </tr>
+
+                    <tr>
+                        <th>Skype</th>
+                        <td>{{ user.skype or 'N/A' }}</td>
+                    </tr>
+
+                    <tr>
+                        <th>Address</th>
+                        <td>{{ user.address or 'N/A' }}</td>
+                    </tr>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- USER STATS -->
+<div class="row">
+
+    <div class="col-md-4">
+
+        <div class="widget-block">
+            <div class="widget-content text-center">
+
+                <h3>{{ user.sms_count or 0 }}</h3>
+
+                <p>
+                    <i class="fa fa-envelope"></i>
+                    Total SMS
+                </p>
+
+            </div>
+        </div>
+
+    </div>
+
+    <div class="col-md-4">
+
+        <div class="widget-block">
+            <div class="widget-content text-center">
+
+                <h3>
+                    {{ user.activities|length }}
+                </h3>
+
+                <p>
+                    <i class="fa fa-history"></i>
+                    Activity Logs
+                </p>
+
+            </div>
+        </div>
+
+    </div>
+
+    <div class="col-md-4">
+
+        <div class="widget-block">
+            <div class="widget-content text-center">
+
+                <h3>
+                    {{ user.created_at.strftime('%Y') if user.created_at else 'N/A' }}
+                </h3>
+
+                <p>
+                    <i class="fa fa-calendar"></i>
+                    Member Since
+                </p>
+
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- RECENT ACTIVITIES -->
+<div class="row">
+
+    <div class="col-md-12">
+
+        <div class="widget-block">
+
+            <div class="widget-head">
+                <h5>
+                    <i class="fa fa-history"></i>
+                    Recent Activities
+                </h5>
+            </div>
+
+            <div class="widget-content">
+
+                <div class="table-responsive">
+
+                    <table class="table table-striped table-hover">
+
+                        <thead>
+                            <tr>
+                                <th>Action</th>
+                                <th>Details</th>
+                                <th>IP Address</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% if user.activities %}
+
+                                {% for activity in user.activities[-10:]|reverse %}
+
+                                <tr>
+
+                                    <td>
+                                        <span class="label label-info">
+                                            {{ activity.action }}
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        {{ activity.details or 'N/A' }}
+                                    </td>
+
+                                    <td>
+                                        {{ activity.ip_address or 'N/A' }}
+                                    </td>
+
+                                    <td>
+                                        {{ activity.created_at.strftime('%Y-%m-%d %H:%M') if activity.created_at else 'N/A' }}
+                                    </td>
+
+                                </tr>
+
+                                {% endfor %}
+
+                            {% else %}
+
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted">
+                                        No activity logs found.
+                                    </td>
+                                </tr>
+
+                            {% endif %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ACTION BUTTONS -->
+<div class="row">
+
+    <div class="col-md-12 text-center">
+
+        <a href="{{ url_for('admin.edit_user', user_id=user.id) }}"
+           class="btn btn-warning">
+
+            <i class="fa fa-edit"></i>
+            Edit User
+
+        </a>
+
+        <form method="POST"
+              action="{{ url_for('admin.toggle_user_status', user_id=user.id) }}"
+              style="display:inline;">
+
+            <button type="submit"
+                    class="btn btn-{% if user.is_active %}danger{% else %}success{% endif %}">
+
+                <i class="fa fa-{% if user.is_active %}lock{% else %}unlock{% endif %}"></i>
+
+                {% if user.is_active %}
+                    Deactivate
+                {% else %}
+                    Activate
+                {% endif %}
+
+            </button>
+
+        </form>
+
+        <form method="POST"
+              action="{{ url_for('admin.reset_user_payout', user_id=user.id) }}"
+              style="display:inline;"
+              onsubmit="return confirm('Reset payout for {{ user.username }}?');">
+
+            <button type="submit" class="btn btn-info">
+
+                <i class="fa fa-refresh"></i>
+                Reset Payout
+
+            </button>
+
+        </form>
+
+        <form method="POST"
+              action="{{ url_for('admin.delete_user', user_id=user.id) }}"
+              style="display:inline;"
+              onsubmit="return confirm('Delete this user permanently?');">
+
+            <button type="submit" class="btn btn-danger">
+
+                <i class="fa fa-trash"></i>
+                Delete User
+
+            </button>
+
+        </form>
+
+        <a href="{{ url_for('admin.users') }}"
+           class="btn btn-default">
+
+            <i class="fa fa-arrow-left"></i>
+            Back
+
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}
